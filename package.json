@@ -1,0 +1,15 @@
+{
+  "name": "jsx-canvas-engine",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "JSX-on-Canvas 游戏框架：vnode 描述树 + 每帧 diff，Canvas 2D 绘制、命中冒泡事件、资源/音频/粒子/光照",
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "author": "listen80",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

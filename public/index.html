@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jsx-canvas-engine</title>
+  <style>
+    :root {
+      --bg: #060a13; --text: #e7eef8; --dim: #93a5bd;
+      --line: rgba(148,163,184,.18); --accent: #22d3ee;
+      --glass: rgba(148,163,184,.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(900px 500px at 15% -10%, rgba(34,211,238,.16), transparent 60%), var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      line-height: 1.7;
+    }
+    .card { max-width: 640px; width: 100%; padding: 32px; border: 1px solid var(--line); border-radius: 20px; background: var(--glass); }
+    .kicker { color: var(--accent); letter-spacing: .18em; font-size: 13px; }
+    h1 { margin: 10px 0 12px; font-size: 26px; }
+    p { color: var(--dim); }
+    code { background: rgba(148,163,184,.14); padding: 2px 8px; border-radius: 6px; color: var(--accent); }
+    pre { margin: 16px 0; padding: 16px; border-radius: 12px; background: #0c1322; border: 1px solid var(--line); overflow-x: auto; font-size: 13px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="kicker">JSX-on-Canvas Engine</div>
+    <h1>jsx-canvas-engine</h1>
+    <p>自研 JSX-on-Canvas 游戏框架：JSX 只做描述层，引擎每帧重建 vnode 树并按 key diff，再交给 Canvas 2D 绘制；内置命中冒泡事件、资源/音频/粒子/光照与输入录放。游戏通过 importmap 引入：</p>
+    <pre><code>{
+  "imports": {
+    "Engine": "https://listen80.github.io/jsx-canvas-engine/engine.js"
+  }
+}</code></pre>
+    <p>产物文件：<code>engine.js</code>（ES Module，含 vnode 树、渲染、事件流、加载器、音频、粒子、光照、寻路与工具函数）。</p>
+    <p style="margin-top:16px;">源码与接入说明见 <a href="https://github.com/listen80/jsx-canvas-engine">GitHub 仓库</a>；配套示例游戏 <a href="https://listen80.github.io/jsx-game-canvas/">魔塔</a>。</p>
+  </div>
+</body>
+</html>
