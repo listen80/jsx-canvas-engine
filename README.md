@@ -2,7 +2,7 @@
 
 自研 **JSX-on-Canvas 游戏框架**（ES Module）：JSX 只做描述层，引擎每帧重建 vnode 描述树并按 `key` diff 复用实例，再交给 Canvas 2D 绘制；内置命中检测与冒泡事件、资源/音频分桶加载、粒子层、光照暗角、离屏节点缓存、输入录放与网格 BFS 寻路。
 
-配套示例游戏：[魔塔（jsx-game-canvas）](https://listen80.github.io/jsx-game-canvas/)。
+配套示例游戏：[魔塔（jsx-mota）](https://listen80.github.io/jsx-mota/)。
 
 ## 产物与引用方式
 
