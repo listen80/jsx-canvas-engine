@@ -275,7 +275,7 @@ function S(e) {
 		throw r(), e;
 	});
 }
-var C = (e, t = "") => {
+var ee = (e, t = "") => {
 	let n = Object.create(null), r = e.split(/\r?\n/), i = r.shift().split(","), a = !1;
 	return r.forEach((e, r) => {
 		if (!e.trim() || e.startsWith("//") || e.startsWith("#")) return;
@@ -289,12 +289,17 @@ var C = (e, t = "") => {
 			].includes(e) ? c[e] = n : c[e] = isNaN(n) ? n : Number(n));
 		}), n[s] = c;
 	}), n;
-}, w = (e, t) => new Promise(function(n, r) {
-	let i = new Image();
-	i.addEventListener("load", () => {
-		t && t(e, i), n(i);
-	}), i.addEventListener("error", () => r(i)), i.src = e;
-}), T = (e, t) => {
+}, C = 100, w = (e, t) => {
+	let n = (r) => new Promise((i, a) => {
+		let o = new Image();
+		o.addEventListener("load", () => {
+			t && t(e, o), i(o);
+		}), o.addEventListener("error", () => {
+			r > 0 ? setTimeout(() => n(r - 1).then(i, a), C) : a(o);
+		}), o.src = e;
+	});
+	return n(1);
+}, T = (e, t) => {
 	let n = new Audio();
 	return n.addEventListener("canplay", () => {
 		t && t(e, n);
@@ -303,11 +308,11 @@ var C = (e, t = "") => {
 function E(e) {
 	return S(e).then((e) => e.json());
 }
-function ee(e) {
-	return S(e).then((e) => e.text()).then((t) => C(t, e));
+function te(e) {
+	return S(e).then((e) => e.text()).then((t) => ee(t, e));
 }
 // src/Engine/core/Loader.js
-var te = 3e3, D = {
+var D = 3e3, ne = {
 	cell: 32,
 	frames: 1
 }, O = {
@@ -388,7 +393,7 @@ var te = 3e3, D = {
 		let i = `${n}/${r}`, a = this.#e.image[i];
 		if (a) return Promise.resolve(a);
 		let o = this.#n[i];
-		if (o && Date.now() - o < te) return Promise.reject(/* @__PURE__ */ Error(`图片 ${n}/${e} 加载失败，冷却中`));
+		if (o && Date.now() - o < D) return Promise.reject(/* @__PURE__ */ Error(`图片 ${n}/${e} 加载失败，冷却中`));
 		if (!this.#t[i]) {
 			let r = /\.svg$/i.test(e) ? e : `${e}.svg`;
 			this.#t[i] = w(`${n}/${r}`).then((e) => (this.#e.image[i] = e, delete this.#t[i], delete this.#n[i], e)).catch((r) => {
@@ -399,7 +404,7 @@ var te = 3e3, D = {
 	}
 	loadMapping(e) {
 		this.config.resource.mapping.forEach((t) => {
-			this.total++, ee(`${k.data}/${t}`).then((t) => {
+			this.total++, te(`${k.data}/${t}`).then((t) => {
 				this.isCurrent(e) && (this.#e.mapping = t, this.loaded++, this.checkStatus());
 			}).catch((n) => this.fail(e, `${k.data}/${t}`, n));
 		});
@@ -422,7 +427,7 @@ var te = 3e3, D = {
 		});
 	}
 	async loadIndividualAtlas(e, t, n) {
-		let r = (this.config.resource.spriteLayout || {})[e] || D;
+		let r = (this.config.resource.spriteLayout || {})[e] || ne;
 		if (!this.#r[e]) throw Error(`no sprite table for ${e}`);
 		let i = await this.#r[e], a = Object.keys(i).map((e, t) => ({
 			id: e,
@@ -507,7 +512,7 @@ var te = 3e3, D = {
 	loadConfig() {
 		return E("config.json");
 	}
-}, ne = class {
+}, j = class {
 	constructor(e) {
 		this.config = e, this.sounds = Object.create(null), this.pendingControl = Object.create(null), this.$lastPlayAt = Object.create(null), this.enabled = {
 			bgm: !0,
@@ -589,12 +594,12 @@ var te = 3e3, D = {
 			delete this.sounds[e], delete this.pendingControl[e];
 		});
 	}
-}, j = ["Click", "ContextMenu"], M = [
+}, M = ["Click", "ContextMenu"], re = [
 	"TouchStart",
 	"TouchEnd",
 	"TouchMove",
 	"TouchCancel"
-], N = ["KeyDown", "KeyUp"], P = [...j, ...M], F = 12, I = 600, L = 800, R = 16, z = 8, B = 450, V = 900, H = Object.create(null);
+], N = ["KeyDown", "KeyUp"], P = [...M, ...re], F = 12, I = 600, L = 800, R = 16, z = 8, B = 450, V = 900, H = Object.create(null);
 [...P, ...N].forEach((e) => {
 	H[e.toLocaleLowerCase()] = `on${e}`;
 });
@@ -917,35 +922,35 @@ function J(e) {
 	let t = Object.create(null), n = e.$parent;
 	Object.entries(e.creator).forEach(([e, n]) => {
 		n.bind && (t[e] = n.bind(t));
-	}), t.$createElement = K, t.createLoop = q, t.$config = n.$config, t.$state = n.$state, t.$loader = n.$loader, t.$event = n.$event, t.$sound = n.$sound, t.$render = n.$render, t.props = e.props, t.children = e.children, t.onCreate?.(), e.$instance = t, e.$node = null, Z(e);
+	}), t.$createElement = K, t.createLoop = q, t.$config = n.$config, t.$state = n.$state, t.$loader = n.$loader, t.$event = n.$event, t.$sound = n.$sound, t.$render = n.$render, t.props = e.props, t.children = e.children, t.onCreate?.(), e.$instance = t, e.$node = null, X(e);
 }
 function Y(e) {
 	v(e) || (g(e) ? (Y(e.$node), e.$instance.onDestroy?.()) : d(e) ? e.forEach((e) => {
 		Y(e);
 	}) : _(e) && Y(e.children));
 }
-function X(e, t) {
+function ie(e, t) {
 	let n = e.$instance;
 	t.$instance = n, t.$node = e.$node;
 	let r = n.props;
-	n.props = t.props, n.children = t.children, n.onUpdate?.(t.props, r), Z(t);
+	n.props = t.props, n.children = t.children, n.onUpdate?.(t.props, r), X(t);
 }
-function Z(e) {
+function X(e) {
 	let t = e.$instance.render?.();
-	e.$node = Q(e.$node, t);
+	e.$node = Z(e.$node, t);
 }
-function Q(e, t) {
+function Z(e, t) {
 	if (e === t && !d(t)) return t;
 	if (v(t)) Y(e);
-	else if (_(t)) _(e) ? Q(e?.children, t.children) : (Y(e), Q(null, t.children));
-	else if (g(t)) e && e.creator === t.creator && e.props?.key === t.props?.key ? X(e, t) : (Y(e), J(t));
+	else if (_(t)) _(e) ? Z(e?.children, t.children) : (Y(e), Z(null, t.children));
+	else if (g(t)) e && e.creator === t.creator && e.props?.key === t.props?.key ? ie(e, t) : (Y(e), J(t));
 	else if (d(t)) {
 		t.nodeMap = /* @__PURE__ */ new Map();
 		let n = d(e) ? e.nodeMap || new Map(e.map((e, t) => [e?.props?.key ?? t, e])) : null;
 		n || Y(e);
 		for (let e = 0; e < t.length; e++) {
 			let r = t[e], i = r?.props?.key ?? e;
-			t.nodeMap.set(i, r), Q(n && n.get(i), r);
+			t.nodeMap.set(i, r), Z(n && n.get(i), r);
 		}
 		n && n.forEach((e, n) => {
 			t.nodeMap.has(n) || Y(e);
@@ -954,23 +959,23 @@ function Q(e, t) {
 	return t;
 }
 // src/Engine/utils/object.js
-function re(e) {
+function ae(e) {
 	if (typeof structuredClone == "function") try {
 		return structuredClone(e);
 	} catch {}
 	return JSON.parse(JSON.stringify(e));
 }
 // src/Engine/utils/string.js
-function ie(e) {
+function Q(e) {
 	let t = 0;
 	for (let n = 0; n < e.length; n++) e.charCodeAt(n) > 127 ? t += 2 : t += 1;
 	return t;
 }
 // src/Engine/utils/storage.js
-function ae(e, t) {
+function oe(e, t) {
 	return localStorage.setItem(e, JSON.stringify(t));
 }
-function oe(e) {
+function se(e) {
 	try {
 		return JSON.parse(localStorage.getItem(e));
 	} catch {
@@ -978,7 +983,7 @@ function oe(e) {
 	}
 }
 // src/Engine/utils/physics.js
-var se = (e, t, n, r, i) => {
+var ce = (e, t, n, r, i) => {
 	let a = /* @__PURE__ */ new Map(), o = [];
 	if (e.x === t.x && e.y === t.y) return [];
 	function s(s) {
@@ -1033,7 +1038,7 @@ var se = (e, t, n, r, i) => {
 		return l(n, t - 1), n;
 	};
 	return l([e], 1e400), o.map((e) => (delete e.start, e));
-}, $ = 30, ce = class {
+}, $ = 30, le = class {
 	constructor(e) {
 		this.$app = e, this.checkRunTime() ? (this.$loader = new A(), this.$loader.loadConfig().catch((e) => (alert("config.json不存在" + e), null)).then((e) => e && this.init(e))) : alert("不能直接运行index.html 或者 Chrome版本太老");
 	}
@@ -1041,7 +1046,7 @@ var se = (e, t, n, r, i) => {
 		return location.protocol !== "file:" && typeof fetch == "function" && typeof Promise == "function" && typeof requestAnimationFrame == "function" && !!document.createElement("canvas").getContext("2d");
 	}
 	init(e) {
-		document.title = e.title, this.$config = e, this.$state = { save: Object.create(null) }, this.$sound = new ne(e), this.$loader.attachSound(this.$sound), this.$render = new b(e, this.$loader), this.$eventStream = new W(this), this.$event = new G({
+		document.title = e.title, this.$config = e, this.$state = { save: Object.create(null) }, this.$sound = new j(e), this.$loader.attachSound(this.$sound), this.$render = new b(e, this.$loader), this.$eventStream = new W(this), this.$event = new G({
 			$config: this.$config,
 			$state: this.$state,
 			$loader: this.$loader,
@@ -1101,7 +1106,7 @@ var se = (e, t, n, r, i) => {
 	gameKeyFrame() {
 		this.$frame = (this.$frame || 0) + 1, this.$eventStream?.tick?.(), this.$eventStream.calc(this.$root);
 		let e = K.call(this, this.$app, null);
-		this.$root = Q(this.$root, e), this.$render.render(this.$root);
+		this.$root = Z(this.$root, e), this.$render.render(this.$root);
 	}
 };
-export { t as FONT_FAMILY, ie as calcLength, re as clone, ce as default, se as findPath, oe as getStorage, ae as setStorage };
+export { t as FONT_FAMILY, Q as calcLength, ae as clone, le as default, ce as findPath, se as getStorage, oe as setStorage };

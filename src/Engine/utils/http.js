@@ -56,16 +56,27 @@ export const formatText = (text, label = '') => {
   return o
 }
 
+const IMAGE_RETRY_DELAY_MS = 100
+
 export const loadImage = (src, callback) => {
-  return new Promise(function (resolve, reject) {
+  const attempt = (remaining) => new Promise((resolve, reject) => {
     const img = new Image()
     img.addEventListener('load', () => {
       callback && callback(src, img)
       resolve(img)
     })
-    img.addEventListener('error', () => reject(img))
+    img.addEventListener('error', () => {
+      // 冷启动并发拉取时偶发解码失败（网络竞态），重试一次仍失败再 reject，
+      // 由 Loader 统一推进进度，避免单张图卡死加载流程。
+      if (remaining > 0) {
+        setTimeout(() => attempt(remaining - 1).then(resolve, reject), IMAGE_RETRY_DELAY_MS)
+      } else {
+        reject(img)
+      }
+    })
     img.src = src
   })
+  return attempt(1)
 }
 
 export const loadSound = (src, callback) => {
