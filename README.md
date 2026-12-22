@@ -4,6 +4,8 @@
 
 配套示例游戏：[魔塔（jsx-mota）](https://listen80.github.io/jsx-mota/)。
 
+在线工具函数示例：[example.html](https://listen80.github.io/jsx-canvas-engine/example.html)（深拷贝、字符串宽度、本地存储、网格 BFS 寻路的最小演示）。
+
 ## 产物与引用方式
 
 引擎以 ESM 单文件发布到 GitHub Pages，游戏通过 importmap 把裸模块说明符 `"Engine"` 映射到产物：

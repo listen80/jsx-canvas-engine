@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSX Canvas 引擎 · 能力示例</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #070b14; color: #e8eef7;
+      font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 16px;
+    }
+    h2 { margin: 0; font-size: 20px; }
+    .wrap { max-width: 720px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      border: 1px solid rgba(148,163,184,.18); border-radius: 16px;
+      background: rgba(148,163,184,.06); padding: 18px 20px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 15px; color: #22d3ee; }
+    .tip { color: #9db0c6; line-height: 1.7; font-size: 14px; }
+    code { background: rgba(148,163,184,.14); color: #22d3ee; padding: 2px 8px; border-radius: 6px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,.15); }
+    .row:last-child { border-bottom: none; }
+    .k { color: #9db0c6; }
+    .v { color: #e8eef7; font-family: ui-monospace, Consolas, monospace; }
+    a { color: #22d3ee; }
+    canvas { border-radius: 12px; border: 1px solid rgba(148,163,184,.18); background: #0b1220; }
+  </style>
+</head>
+<body>
+  <h2>jsx-canvas-engine · 能力示例</h2>
+  <p class="tip">本页直接通过 importmap 引入线上产物 <code>engine.js</code>，演示引擎对外导出的工具函数：深拷贝 <code>clone</code>、字符串宽度 <code>calcLength</code>、本地存储 <code>setStorage / getStorage</code>、网格 BFS 寻路 <code>findPath</code>。完整游戏框架（Engine 类 + JSX 渲染树）的接入方式见 README 与配套示例游戏 <a href="https://listen80.github.io/jsx-mota/">魔塔</a>；源码见 <a href="https://github.com/listen80/jsx-canvas-engine">GitHub 仓库</a>，返回 <a href="./">README</a>。</p>
+
+  <div class="wrap">
+    <div class="card">
+      <h3>① clone 深拷贝（嵌套对象，修改副本不影响原对象）</h3>
+      <div class="row"><span class="k">原始对象</span><span class="v" id="orig"></span></div>
+      <div class="row"><span class="k">克隆副本改值后</span><span class="v" id="cloned"></span></div>
+      <div class="row"><span class="k">原始对象是否被影响</span><span class="v" id="cloneResult"></span></div>
+    </div>
+
+    <div class="card">
+      <h3>② calcLength 显示宽度（中文按 2，英文按 1）</h3>
+      <div class="row"><span class="k">"Hello" 宽度</span><span class="v" id="len1"></span></div>
+      <div class="row"><span class="k">"你好，Canvas" 宽度</span><span class="v" id="len2"></span></div>
+    </div>
+
+    <div class="card">
+      <h3>③ setStorage / getStorage 本地存档往返</h3>
+      <div class="row"><span class="k">写入内容</span><span class="v" id="saveValue"></span></div>
+      <div class="row"><span class="k">读回结果</span><span class="v" id="loadValue"></span></div>
+    </div>
+
+    <div class="card">
+      <h3>④ findPath 网格 BFS 寻路（紫色为障碍，青色起点，琥珀终点）</h3>
+      <canvas id="grid" width="288" height="216"></canvas>
+    </div>
+  </div>
+
+  <script type="importmap">
+  { "imports": { "Engine": "./engine.js" } }
+  </script>
+  <script type="module">
+    import { clone, calcLength, setStorage, getStorage, findPath } from "Engine";
+
+    // ① 深拷贝
+    const source = { level: 3, pos: { x: 10, y: 20 }, items: ["key"] };
+    const copied = clone(source);
+    copied.pos.x = 99;
+    copied.items.push("gold");
+    document.getElementById("orig").textContent = JSON.stringify(source);
+    document.getElementById("cloned").textContent = JSON.stringify(copied);
+    document.getElementById("cloneResult").textContent =
+      source.pos.x === 10 && source.items.length === 1 ? "未被影响 ✓" : "被影响 ✗";
+
+    // ② 字符串宽度
+    document.getElementById("len1").textContent = calcLength("Hello");
+    document.getElementById("len2").textContent = calcLength("你好，Canvas");
+
+    // ③ 本地存储
+    const save = { level: 3, hp: 120 };
+    setStorage("engine-demo-save", save);
+    document.getElementById("saveValue").textContent = JSON.stringify(save);
+    document.getElementById("loadValue").textContent = JSON.stringify(getStorage("engine-demo-save"));
+
+    // ④ 网格寻路：8 列 × 6 行，true 为障碍
+    const W = 8, H = 6, CELL = 36;
+    const grid = Array.from({ length: H }, () => Array(W).fill(false));
+    for (let y = 1; y <= 4; y++) grid[y][3] = true; // 竖墙，留上下缺口
+    const start = { x: 0, y: 2 };
+    const dist = { x: 7, y: 2 };
+    // findPath 返回逆序（靠近终点在前），倒转为起点→终点
+    const path = findPath(start, dist, grid, W, H).reverse();
+
+    const ctx = document.getElementById("grid").getContext("2d");
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, W * CELL, H * CELL);
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        ctx.strokeStyle = "rgba(148,163,184,.15)";
+        ctx.strokeRect(x * CELL, y * CELL, CELL, CELL);
+        if (grid[y][x]) {
+          ctx.fillStyle = "#7c3aed";
+          ctx.fillRect(x * CELL + 4, y * CELL + 4, CELL - 8, CELL - 8);
+        }
+      }
+    }
+    // 路径
+    ctx.fillStyle = "#22d3ee";
+    path.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2, 7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // 起点 / 终点
+    const mark = (pt, color, label) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(pt.x * CELL + CELL / 2, pt.y * CELL + CELL / 2, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0b1220";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, pt.x * CELL + CELL / 2, pt.y * CELL + CELL / 2);
+    };
+    mark(start, "#22d3ee", "S");
+    mark(dist, "#ffcc00", "E");
+  </script>
+</body>
+</html>
