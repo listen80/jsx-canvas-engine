@@ -26,14 +26,19 @@
     .k { color: #9db0c6; }
     .v { color: #e8eef7; font-family: ui-monospace, Consolas, monospace; }
     a { color: #22d3ee; }
-    canvas { border-radius: 12px; border: 1px solid rgba(148,163,184,.18); background: #0b1220; }
+    #game { width: 100vw; height: 100vh; }
+    #game canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    canvas.util { border-radius: 12px; border: 1px solid rgba(148,163,184,.18); background: #0b1220; }
   </style>
 </head>
 <body>
+  <div id="game"></div>
+
   <h2>jsx-canvas-engine · 能力示例</h2>
-  <p class="tip">本页直接通过 importmap 引入线上产物 <code>engine.js</code>，演示引擎对外导出的工具函数：深拷贝 <code>clone</code>、字符串宽度 <code>calcLength</code>、本地存储 <code>setStorage / getStorage</code>、网格 BFS 寻路 <code>findPath</code>。完整游戏框架（Engine 类 + JSX 渲染树）的接入方式见 README 与配套示例游戏 <a href="https://listen80.github.io/jsx-mota/">魔塔</a>；源码见 <a href="https://github.com/listen80/jsx-canvas-engine">GitHub 仓库</a>，返回 <a href="./">README</a>。</p>
+  <p class="tip">首屏为完整 Engine 框架接入（根组件 + vnode 树 + 键盘/点击事件 + 状态驱动重渲染，方向键移动青色方块、点击按钮计数）；下方是对外导出的工具函数演示。页面通过 importmap 引入线上产物 <code>engine.js</code>，源码见 <a href="https://github.com/listen80/jsx-canvas-engine">GitHub 仓库</a>，返回 <a href="./">README</a>。</p>
 
   <div class="wrap">
+    <!-- ① 工具函数示例 -->
     <div class="card">
       <h3>① clone 深拷贝（嵌套对象，修改副本不影响原对象）</h3>
       <div class="row"><span class="k">原始对象</span><span class="v" id="orig"></span></div>
@@ -55,7 +60,7 @@
 
     <div class="card">
       <h3>④ findPath 网格 BFS 寻路（紫色为障碍，青色起点，琥珀终点）</h3>
-      <canvas id="grid" width="288" height="216"></canvas>
+      <canvas id="grid" class="util" width="288" height="216"></canvas>
     </div>
   </div>
 
@@ -63,9 +68,83 @@
   { "imports": { "Engine": "./engine.js" } }
   </script>
   <script type="module">
-    import { clone, calcLength, setStorage, getStorage, findPath } from "Engine";
+    import Engine, { clone, calcLength, setStorage, getStorage, findPath } from "Engine";
 
-    // ① 深拷贝
+    // ---- ① 完整框架示例 -------------------------------------------------
+    // 手写 vnode 工厂，等价于 Babel 把 JSX 编译成的 $createElement 调用：
+    // { creator, props, children }；creator 为字符串是 view 元素，为对象是组件。
+    const h = (creator, props = {}, children = []) => ({
+      creator,
+      props,
+      children: Array.isArray(children) ? children : [children],
+    });
+
+    const GameApp = {
+      onCreate() {
+        this.$state.box = { x: 7, y: 4 };
+        this.$state.count = 0;
+      },
+
+      // 键盘事件由引擎派发到根 view；e.code 为键盘物理键码。
+      onKeyDown(e) {
+        const dirs = {
+          ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+          ArrowUp: [0, -1], ArrowDown: [0, 1],
+        };
+        const d = dirs[e.code];
+        if (!d) return;
+        const b = this.$state.box;
+        b.x = Math.max(0, Math.min(14, b.x + d[0]));
+        b.y = Math.max(1, Math.min(8, b.y + d[1]));
+      },
+
+      render() {
+        const { box, count } = this.$state;
+        return h("view", {
+          position: { x: 0, y: 0 },
+          size: { width: 16, height: 10 },
+          bgColor: "#0b1220",
+          onKeyDown: this.onKeyDown,
+        }, [
+          h("view", {
+            text: "方向键移动青色方块",
+            position: { x: 8, y: 0.5 },
+            size: { width: 16, height: 1 },
+            align: "center",
+            style: { font: "bold 16px sans-serif", fillStyle: "#9db0c6" },
+          }),
+          h("view", {
+            position: { x: box.x, y: box.y },
+            size: { width: 2, height: 2 },
+            bgColor: "#22d3ee",
+          }),
+          h("view", {
+            position: { x: 5.5, y: 7.6 },
+            size: { width: 5, height: 1.4 },
+            bgColor: "#3b82f6",
+            onClick: () => { this.$state.count += 1; },
+          }, [
+            h("view", {
+              text: `点我计数：${count}`,
+              position: { x: 0, y: 0 },
+              size: { width: 5, height: 1.4 },
+              style: { font: "bold 15px sans-serif", fillStyle: "#ffffff" },
+            }),
+          ]),
+          h("view", {
+            text: `x=${box.x}  y=${box.y}`,
+            position: { x: 8, y: 9 },
+            size: { width: 16, height: 0.8 },
+            align: "center",
+            style: { font: "13px sans-serif", fillStyle: "#9db0c6" },
+          }),
+        ]);
+      },
+    };
+
+    new Engine(GameApp);
+
+    // ---- ② 深拷贝 -------------------------------------------------------
     const source = { level: 3, pos: { x: 10, y: 20 }, items: ["key"] };
     const copied = clone(source);
     copied.pos.x = 99;
@@ -75,29 +154,27 @@
     document.getElementById("cloneResult").textContent =
       source.pos.x === 10 && source.items.length === 1 ? "未被影响 ✓" : "被影响 ✗";
 
-    // ② 字符串宽度
+    // ---- ③ 字符串宽度 ----------------------------------------------------
     document.getElementById("len1").textContent = calcLength("Hello");
     document.getElementById("len2").textContent = calcLength("你好，Canvas");
 
-    // ③ 本地存储
+    // ---- ④ 本地存储 -----------------------------------------------------
     const save = { level: 3, hp: 120 };
     setStorage("engine-demo-save", save);
     document.getElementById("saveValue").textContent = JSON.stringify(save);
     document.getElementById("loadValue").textContent = JSON.stringify(getStorage("engine-demo-save"));
 
-    // ④ 网格寻路：8 列 × 6 行，true 为障碍
+    // ---- ⑤ 网格寻路 -----------------------------------------------------
     const W = 8, H = 6, CELL = 36;
     const grid = Array.from({ length: H }, () => Array(W).fill(false));
-    for (let y = 1; y <= 4; y++) grid[y][3] = true; // 竖墙，留上下缺口
+    for (let y = 1; y <= 4; y++) grid[y][3] = true;
     const start = { x: 0, y: 2 };
     const dist = { x: 7, y: 2 };
-    // findPath 返回逆序（靠近终点在前），倒转为起点→终点
     const path = findPath(start, dist, grid, W, H).reverse();
 
     const ctx = document.getElementById("grid").getContext("2d");
     ctx.fillStyle = "#0b1220";
     ctx.fillRect(0, 0, W * CELL, H * CELL);
-
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         ctx.strokeStyle = "rgba(148,163,184,.15)";
@@ -108,14 +185,12 @@
         }
       }
     }
-    // 路径
     ctx.fillStyle = "#22d3ee";
-    path.forEach((p, i) => {
+    path.forEach((p) => {
       ctx.beginPath();
       ctx.arc(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2, 7, 0, Math.PI * 2);
       ctx.fill();
     });
-    // 起点 / 终点
     const mark = (pt, color, label) => {
       ctx.fillStyle = color;
       ctx.beginPath();

@@ -1,0 +1,17 @@
+{
+  "title": "引擎示例",
+  "screen": {
+    "el": "#game",
+    "width": 16,
+    "height": 10,
+    "pixelRatio": 32
+  },
+  "save": {},
+  "resource": {
+    "fonts": { "load": false },
+    "mapping": [],
+    "images": [],
+    "sprites": [],
+    "sounds": []
+  }
+}
